@@ -3,15 +3,17 @@
 #export-menu.bsem-single-mode > button[refs="dropdown@toggle"] { padding-inline-end: 38px; }
 #export-menu .bsem-menu {
     box-sizing: border-box; position: fixed; inset: auto; margin: 0; border: 0;
-    min-width: 0; padding: 8px; overflow: auto; overscroll-behavior: contain;
+    min-width: 0; padding: 0 8px; overflow: auto; overscroll-behavior: contain;
     z-index: 9999; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px);
     background-clip: padding-box;
 }
 #export-menu .bsem-menu:not(.bsem-open) { display: none !important; }
 #export-menu .bsem-menu.bsem-open { display: block !important; }
-#export-menu .bsem-header { display: flex; align-items: center; gap: 2px; min-height: 28px; margin: 0 0 2px; padding: 0 0 2px; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
+#export-menu .bsem-header { display: flex; align-items: center; gap: 2px; min-height: 28px; margin: 0; padding: 0; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
 #export-menu .bsem-title { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #export-menu .bsem-actions { display: flex; align-items: center; gap: 0; flex: none; }
+#export-menu .bsem-editing .bsem-title { flex: 0 1 auto; }
+#export-menu .bsem-editing .bsem-actions { flex: 1; min-width: 0; }
 #export-menu .bsem-tool { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 28px; flex: 0 0 26px; background: transparent; border: 0; padding: 0; margin: 0; color: inherit; cursor: pointer; border-radius: 3px; }
 #export-menu .bsem-tool svg { width: 16px; height: 16px; margin: 0; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 #export-menu .bsem-tool:hover, #export-menu .bsem-tool:focus-visible { background: var(--color-primary-light); color: var(--color-primary); }
@@ -31,3 +33,9 @@
 #export-menu .bsem-row.bsem-drop { box-shadow: inset 0 2px 0 var(--color-primary); }
 @media (pointer: coarse) { #export-menu .bsem-tool { height: 36px; width: 32px; flex-basis: 32px; } #export-menu .bsem-row { min-height: 36px; } }
 #export-menu .bsem-tool.bsem-native svg { fill: currentColor; stroke: none; }
+
+/* The behaviour toggle is separate from the reset/save/cancel action group. */
+#export-menu .bsem-tool.bsem-leave { margin-inline-start: 4px; margin-inline-end: auto; }
+
+/* The menu itself is a neutral focus target; retain keyboard outlines on controls. */
+#export-menu .bsem-menu:focus { outline: none; }

@@ -29,15 +29,15 @@ const start = () => {
     const defaults = () => ({order: [], hidden: [], closeOnLeave: false});
     let saved = copy(config.preferences), draft = copy(saved), editing = false, open = false, busy = false;
     let dragId = null, errorText = '', scheduled = false;
-    const width = 260;
+    const minimumWidth = 260;
     const records = new Map();
     const header = document.createElement('li'); header.className = 'bsem-header'; header.setAttribute('role','presentation');
     const title = document.createElement('span'); title.className = 'bsem-title'; title.textContent = config.title;
     const actions = document.createElement('div'); actions.className = 'bsem-actions'; header.append(title, actions);
     const status = document.createElement('li'); status.className = 'bsem-status'; status.setAttribute('role','status'); status.hidden = true;
-    const single = button('settings', t.settings, () => { if (!open) show(true); else close(); }); single.classList.add('bsem-single'); single.hidden = true;
+    const single = button('settings', t.settings, e => { if (!open) show(true, e.detail === 0); else close(); }); single.classList.add('bsem-single'); single.hidden = true;
     if (config.editable) root.append(single);
-    root.dataset.bsem = '1'; root.classList.add('bsem-active'); menu.classList.add('bsem-menu'); menu.setAttribute('popover','manual');
+    root.dataset.bsem = '1'; root.classList.add('bsem-active'); menu.classList.add('bsem-menu'); menu.setAttribute('popover','manual'); menu.tabIndex = -1;
     toggle.setAttribute('aria-haspopup','true');
     function identify(li, action) {
         const explicit = li.dataset.exportId || action.dataset.exportId;
@@ -100,11 +100,11 @@ const start = () => {
             menu.classList.toggle('bsem-editing',editing); actions.replaceChildren();
             const add=(name,label,fn,disabled=false)=>{const b=button(name,label,fn);b.disabled=disabled;actions.append(b);return b;};
             if (editing) {
-                const leave=add(draft.closeOnLeave?'leaveOn':'leaveOff',draft.closeOnLeave?t.leave_on:t.leave_off,()=>{draft.closeOnLeave=!draft.closeOnLeave;render();actions.firstElementChild?.focus();},busy);leave.setAttribute('aria-pressed',String(draft.closeOnLeave));
-                add('reset',t.reset,()=>{draft=defaults();errorText='';render();actions.children[1]?.focus();},busy);
+                const leave=add(draft.closeOnLeave?'leaveOn':'leaveOff',draft.closeOnLeave?t.leave_on:t.leave_off,e=>{draft.closeOnLeave=!draft.closeOnLeave;render();focusControl(e, actions.firstElementChild);},busy);leave.classList.add('bsem-leave');leave.setAttribute('aria-pressed',String(draft.closeOnLeave));
+                add('reset',t.reset,e=>{draft=defaults();errorText='';render();focusControl(e, actions.children[1]);},busy);
                 add('check',t.save,save,busy||!visible(draft).length);
-                add('x',t.cancel,()=>{editing=false;draft=copy(saved);errorText='';render();actions.firstElementChild?.focus();},busy);
-            } else if(config.editable) add('settings',t.settings,()=>{editing=true;draft=copy(saved);errorText='';render();actions.firstElementChild?.focus();});
+                add('x',t.cancel,e=>{editing=false;draft=copy(saved);errorText='';render();focusControl(e, actions.firstElementChild);},busy);
+            } else if(config.editable) add('settings',t.settings,e=>{editing=true;draft=copy(saved);errorText='';render();focusControl(e, actions.firstElementChild);});
             menu.prepend(header); const managed=all.filter(r=>r.managed);
             for(const r of records.values()) { if(r.row){r.row.remove();r.row=null;} if(!r.originallyHidden) r.li.hidden=!shown.includes(r); }
             for(const r of all) {
@@ -129,25 +129,33 @@ const start = () => {
             if(focusId) {const r=all.find(r=>r.id===focusId);const b=r?.row?.querySelector(`[data-tool="${focusTool}"]`);if(b&&!b.disabled)b.focus();else r?.row?.querySelector('[data-tool="eye"]')?.focus();}
         } finally {observer.observe(menu,{childList:true});}
     }
+    function focusControl(event, control) {
+        // Mouse users do not need a forced focus ring on an unrelated control.
+        (event.detail === 0 ? control : menu)?.focus({preventScroll:true});
+    }
     function position() {
         if(!open)return;
-        const rect=toggle.getBoundingClientRect();const vv=window.visualViewport; const left=vv?.offsetLeft||0, top=vv?.offsetTop||0, vw=vv?.width||innerWidth,vh=vv?.height||innerHeight;
+        const rect=toggle.getBoundingClientRect(); const anchor=root.getBoundingClientRect();const vv=window.visualViewport; const left=vv?.offsetLeft||0, top=vv?.offsetTop||0, vw=vv?.width||innerWidth,vh=vv?.height||innerHeight;
         const edge=8, gap=4;
-        // Same width in both modes, constrained to the visible viewport.
-        menu.style.width=Math.max(0,Math.min(width,vw-edge*2))+'px';menu.style.maxHeight='none';
+        // Match the full action row, not just the export button's right edge.
+        // Reserve a minimum width for editing controls, and clamp to the viewport.
+        menu.style.width=Math.max(0,Math.min(Math.max(minimumWidth,anchor.width),vw-edge*2))+'px';menu.style.maxHeight='none';
         const natural=menu.scrollHeight+2, below=top+vh-edge-rect.bottom-gap, above=rect.top-top-edge-gap;
         const up=natural>below&&above>below;const room=Math.max(0,up?above:below);
         const h=Math.min(natural,room||Math.max(0,vh-edge*2));menu.style.maxHeight=h+'px';
-        const x=Math.max(left+edge,Math.min(rect.right-menu.offsetWidth,left+vw-menu.offsetWidth-edge));
+        const rtl=getComputedStyle(root).direction==='rtl';
+        const preferredX=rtl?anchor.right-menu.offsetWidth:anchor.left;
+        const x=Math.max(left+edge,Math.min(preferredX,left+vw-menu.offsetWidth-edge));
         const y=up?rect.top-gap-menu.offsetHeight:rect.bottom+gap;
         menu.style.left=x+'px';menu.style.top=Math.max(top+edge,Math.min(y,top+vh-menu.offsetHeight-edge))+'px';
     }
-    function show(forceEdit=false) {
+    function show(forceEdit=false, keyboard=false) {
         discover();editing=forceEdit;draft=copy(saved);errorText='';open=true;render();
         menu.classList.add('bsem-open');menu.showPopover();toggle.setAttribute('aria-expanded','true');
         // Match native menu width where possible; reserve enough space for controls without resizing on edit.
         position();
-        if(forceEdit)actions.firstElementChild?.focus();
+        if(forceEdit && keyboard) actions.firstElementChild?.focus({preventScroll:true});
+        else menu.focus({preventScroll:true});
     }
     function close(focus=false) {
         if(!open||busy)return;open=false;editing=false;draft=copy(saved);errorText='';menu.classList.remove('bsem-open');

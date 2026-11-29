@@ -25,7 +25,9 @@ with sync_playwright() as pw:
     assert page.evaluate('document.querySelector("[role=menu]").matches(":popover-open")')
     # Pointer leaving defaults to staying open.
     page.mouse.move(10,10); assert menu.is_visible()
-    menu.get_by_role('button',name='Settings').click(); assert menu.bounding_box()['width']==bounds['width']
+    menu.get_by_role('button',name='Settings').click(); assert menu.bounding_box()['width']==bounds['width']; assert menu.locator('.bsem-leave').evaluate('el=>document.activeElement!==el')
+    assert menu.evaluate("m=>getComputedStyle(m).paddingTop==='0px' && getComputedStyle(m).paddingLeft==='8px' && getComputedStyle(m).paddingBottom==='0px'")
+    assert menu.locator('.bsem-leave').bounding_box()['x']+menu.locator('.bsem-leave').bounding_box()['width'] < menu.get_by_role('button',name='Reset').bounding_box()['x']-8
     menu.locator('.bsem-row').nth(1).get_by_role('button',name='Up').click(); assert menu.locator('.bsem-label').first.inner_text()=='PDF'
     menu.locator('.bsem-row').nth(1).get_by_role('button',name='Hide').click();
     menu.get_by_role('button',name='Save').click(); page.wait_for_selector('.bsem-editing',state='detached'); assert len(saves)==1
@@ -42,5 +44,15 @@ with sync_playwright() as pw:
     assert menu.get_by_role('button',name='Save').is_enabled();menu.get_by_role('button',name='Save').click();page.wait_for_selector('.bsem-editing',state='detached')
     page.keyboard.press('Escape');toggle.click();assert page.evaluate('calls.includes(".html")');assert not menu.is_visible()
     page.locator('.bsem-single').click();assert menu.locator('.bsem-editing').count()==0 or menu.is_visible();assert menu.get_by_role('button',name='Reset').is_visible()
+    # Wide action row: match the row width and leading edge in both modes.
+    page.keyboard.press('Escape')
+    page.set_viewport_size({'width': 900, 'height': 650})
+    page.set_content(fixture+'<style>.panel{left:100px;right:auto;width:330px}</style><script>(()=>{const config='+json.dumps(config)+';'+js+'})();</script></body></html>')
+    page.wait_for_selector('#export-menu.bsem-active'); toggle.click()
+    anchor=page.locator('#export-menu').bounding_box(); bounds=menu.bounding_box()
+    assert abs(anchor['x']-bounds['x'])<1 and abs(anchor['width']-bounds['width'])<1,(anchor,bounds)
+    menu.get_by_role('button',name='Settings').focus(); page.keyboard.press('Enter')
+    assert menu.locator('.bsem-leave').evaluate('el=>document.activeElement===el && el.matches(\":focus-visible\")')
+    assert abs(menu.bounding_box()['width']-bounds['width'])<1
     browser.close()
 print('Chromium fixture passed')
