@@ -17,6 +17,13 @@ Personalize the native BookStack export menu for pages, chapters and books. Keep
 
 Additional formats that expose conventional export menu entries with a stable file extension, export URL, or `data-export-id` can be discovered automatically. The original action is preserved; entries without a unique stable identifier remain visible and are not individually configurable. Hiding a format only changes the menu, not export permissions or API access. Signed-out users cannot save personal settings.
 
+## Screenshots
+
+| Light theme | Dark theme |
+| --- | --- |
+| ![Export menu](screenshots/en/export-menu.png) | ![Export menu in dark mode](screenshots/en/export-menu-dark.png) |
+| ![Menu customization](screenshots/en/export-menu-edit.png) | ![Menu customization in dark mode](screenshots/en/export-menu-edit-dark.png) |
+
 ## Requirements
 
 BookStack with Theme System Modules support, an active theme, and a browser supporting the HTML Popover API. Designed against BookStack 26.09.3. Verify on a test instance before deploying to production.
