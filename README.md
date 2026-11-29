@@ -54,6 +54,12 @@ Choose **Replace existing module** when updating. If necessary, clear compiled v
 
 Open Export and select the gear icon to customize the menu. Use the eye icons to show or hide formats, the drag handles or arrows to reorder them, and the pointer icon to toggle closing on pointer leave. The reset icon restores defaults in the edit session; the check mark saves and the cross cancels. At least one available format must remain visible. If an installed format disappears, remaining formats are kept accessible.
 
+## Related Modules
+
+[BookStack DOCX Export](https://github.com/avmaksimov/bookstack-export-docx) — adds Microsoft Word (.docx) export for BookStack pages, chapters and books.
+
+Both modules can be used independently or together.
+
 ## Uninstall
 
 Move `bookstack-export-menu` out of the active theme's `modules/` directory, then run `php artisan view:clear` if needed. The native menu returns. Personal preferences remain in the existing settings store for a future reinstall; they do not affect BookStack while the module is absent.
