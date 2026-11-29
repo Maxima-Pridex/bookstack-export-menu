@@ -1,0 +1,33 @@
+#export-menu.bsem-active { position: relative; }
+#export-menu .bsem-single { position: absolute; inset-inline-end: 8px; top: 50%; transform: translateY(-50%); }
+#export-menu.bsem-single-mode > button[refs="dropdown@toggle"] { padding-inline-end: 38px; }
+#export-menu .bsem-menu {
+    box-sizing: border-box; position: fixed; inset: auto; margin: 0; border: 0;
+    min-width: 0; padding: 8px; overflow: auto; overscroll-behavior: contain;
+    z-index: 9999; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px);
+    background-clip: padding-box;
+}
+#export-menu .bsem-menu:not(.bsem-open) { display: none !important; }
+#export-menu .bsem-menu.bsem-open { display: block !important; }
+#export-menu .bsem-header { display: flex; align-items: center; gap: 2px; min-height: 28px; margin: 0 0 2px; padding: 0 0 2px; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
+#export-menu .bsem-title { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#export-menu .bsem-actions { display: flex; align-items: center; gap: 0; flex: none; }
+#export-menu .bsem-tool { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 28px; flex: 0 0 26px; background: transparent; border: 0; padding: 0; margin: 0; color: inherit; cursor: pointer; border-radius: 3px; }
+#export-menu .bsem-tool svg { width: 16px; height: 16px; margin: 0; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+#export-menu .bsem-tool:hover, #export-menu .bsem-tool:focus-visible { background: var(--color-primary-light); color: var(--color-primary); }
+#export-menu .bsem-tool:focus-visible { outline: 1px solid var(--color-primary); }
+#export-menu .bsem-tool:disabled { opacity: .3; cursor: default; }
+#export-menu .bsem-tool[aria-pressed="true"] { color: var(--color-primary); background: var(--color-primary-light); }
+#export-menu .bsem-menu > li:not(.bsem-header):not(.bsem-status) { margin: 0; padding: 0; }
+#export-menu .bsem-menu > li > .label-item { padding: 4px 0; gap: 6px; min-height: 28px; box-sizing: border-box; white-space: normal; }
+#export-menu .bsem-row[hidden], #export-menu .bsem-menu > li[hidden], #export-menu .bsem-single[hidden], #export-menu .bsem-status[hidden] { display: none !important; }
+#export-menu .bsem-row { display: flex; align-items: center; min-height: 28px; gap: 2px; }
+#export-menu .bsem-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#export-menu .bsem-row.bsem-muted .bsem-label { opacity: .5; }
+#export-menu .bsem-drag { cursor: grab; flex: 0 0 16px; display: inline-flex; }
+#export-menu .bsem-drag svg { width: 16px; height: 16px; fill: currentColor; pointer-events: none; }
+#export-menu .bsem-editing > li > [data-bsem-original] { display: none !important; }
+#export-menu .bsem-status { font-size: .85em; white-space: normal; padding-top: 4px; }
+#export-menu .bsem-row.bsem-drop { box-shadow: inset 0 2px 0 var(--color-primary); }
+@media (pointer: coarse) { #export-menu .bsem-tool { height: 36px; width: 32px; flex-basis: 32px; } #export-menu .bsem-row { min-height: 36px; } }
+#export-menu .bsem-tool.bsem-native svg { fill: currentColor; stroke: none; }
