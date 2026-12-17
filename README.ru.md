@@ -33,7 +33,7 @@ BookStack с поддержкой Theme System Modules, активной тем�
 Создайте резервную копию активной темы и базы данных. См. [Applying themes and hacks](https://www.bookstackapp.com/hacks/applying/). Из каталога приложения от имени его пользователя:
 
 ```sh
-php artisan bookstack:install-module https://github.com/avmaksimov/bookstack-export-menu/releases/latest/download/bookstack-export-menu.zip
+php artisan bookstack:install-module https://github.com/Maxima-Pridex/bookstack-export-menu/releases/latest/download/bookstack-export-menu.zip
 ```
 
 Или из локального архива:
@@ -56,9 +56,11 @@ docker exec -it -u abc -w /app/www bookstack php artisan bookstack:install-modul
 
 ## Связанные модули
 
-[BookStack DOCX Export](https://github.com/avmaksimov/bookstack-export-docx) — добавляет экспорт страниц, глав и книг BookStack в Microsoft Word (.docx).
+- [BookStack DOCX Export](https://github.com/Maxima-Pridex/bookstack-export-docx) — Экспорт страниц, глав и книг в Microsoft Word (.docx).
+- [BookStack Permalinks](https://github.com/Maxima-Pridex/bookstack-permalinks) — Постоянные ссылки на полки, книги, главы и страницы, включая поиск ссылок в редакторе.
+- [BookStack API Read-only](https://github.com/Maxima-Pridex/bookstack-api-readonly) — Ограничение отдельных API-токенов методами GET и HEAD для интеграций с доступом только на чтение.
 
-Оба модуля можно использовать независимо или совместно.
+Каждый модуль можно установить независимо от остальных.
 
 ## Удаление
 
